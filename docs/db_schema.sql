@@ -82,7 +82,20 @@ CREATE TABLE IF NOT EXISTS registro_acoso_infraccion (
 
 CREATE INDEX IF NOT EXISTS idx_infraccion_caso ON registro_acoso_infraccion (id_caso);
 
--- 4. Automated purge function (Law 25.326 — 15-minute retention policy)
+-- 4. Synthetic demo cases (100% fictitious data for public testing & grading)
+CREATE TABLE IF NOT EXISTS casos_demo_sinteticos (
+    id_demo VARCHAR(50) PRIMARY KEY,
+    titulo VARCHAR(140) NOT NULL,
+    etiqueta_resultado VARCHAR(40) NOT NULL,
+    provincia_ciudad VARCHAR(80) NOT NULL,
+    codigo_postal VARCHAR(10) NOT NULL,
+    descripcion_corta TEXT NOT NULL,
+    payload_json JSONB NOT NULL,
+    es_dato_sintetico BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- 5. Automated purge function (Law 25.326 — 15-minute retention policy)
 CREATE OR REPLACE FUNCTION purge_expired_cases()
 RETURNS INTEGER AS $$
 DECLARE

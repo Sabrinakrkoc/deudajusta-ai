@@ -183,6 +183,16 @@ apiRouter.get('/api/v1/referrals', (req: Request, res: Response) => {
   });
 });
 
+apiRouter.get('/api/v1/demo-cases', async (_req: Request, res: Response) => {
+  const result = await dbService.listDemoCases();
+  res.status(200).json({
+    source: result.source,
+    syntheticOnly: true,
+    count: result.cases.length,
+    cases: result.cases
+  });
+});
+
 apiRouter.get('/api/v1/corpus', (_req: Request, res: Response) => {
   res.status(200).json({
     totalChunks: NORMATIVE_CORPUS.length,

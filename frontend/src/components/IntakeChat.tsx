@@ -36,6 +36,7 @@ const CHANNEL_OPTIONS: Array<{ value: HarassmentChannel; label: string }> = [
 
 interface IntakeChatProps {
   preset: TriagePreset;
+  initialPayload?: EvaluateRequestPayload | null;
   isLoading: boolean;
   errorMessage: string | null;
   onBack: () => void;
@@ -45,23 +46,44 @@ interface IntakeChatProps {
 
 export const IntakeChat: React.FC<IntakeChatProps> = ({
   preset,
+  initialPayload,
   isLoading,
   errorMessage,
   onBack,
   onCancel,
   onSubmit
 }) => {
-  const [creditorCategory, setCreditorCategory] = useState<CreditorCategory>(preset.defaultCategory);
-  const [contractualMoraDate, setContractualMoraDate] = useState('2021-05-10');
-  const [hasPaidAfterMora, setHasPaidAfterMora] = useState(false);
-  const [lastPaymentDate, setLastPaymentDate] = useState('');
-  const [claimedAmountArs, setClaimedAmountArs] = useState('');
-  const [hasReceivedCourtSummons, setHasReceivedCourtSummons] = useState(false);
-  const [isHypervulnerable, setIsHypervulnerable] = useState(false);
-  const [selectedChannels, setSelectedChannels] = useState<HarassmentChannel[]>(preset.defaultChannels);
-  const [outOfHours, setOutOfHours] = useState(false);
-  const [freeText, setFreeText] = useState('');
-  const [postalCode, setPostalCode] = useState('');
+  const [creditorCategory, setCreditorCategory] = useState<CreditorCategory>(
+    initialPayload?.creditorCategory ?? preset.defaultCategory
+  );
+  const [contractualMoraDate, setContractualMoraDate] = useState(
+    initialPayload?.contractualMoraDate ?? '2021-05-10'
+  );
+  const [hasPaidAfterMora, setHasPaidAfterMora] = useState(
+    Boolean(initialPayload?.acknowledgedDebtRecently || initialPayload?.lastPaymentDate)
+  );
+  const [lastPaymentDate, setLastPaymentDate] = useState(
+    initialPayload?.lastPaymentDate ?? ''
+  );
+  const [claimedAmountArs, setClaimedAmountArs] = useState(
+    initialPayload?.claimedAmountArs ? String(initialPayload.claimedAmountArs) : ''
+  );
+  const [hasReceivedCourtSummons, setHasReceivedCourtSummons] = useState(
+    Boolean(initialPayload?.hasReceivedCourtSummons)
+  );
+  const [isHypervulnerable, setIsHypervulnerable] = useState(
+    Boolean(initialPayload?.isHypervulnerable)
+  );
+  const [selectedChannels, setSelectedChannels] = useState<HarassmentChannel[]>(
+    initialPayload?.harassmentEvents?.length
+      ? Array.from(new Set(initialPayload.harassmentEvents.map((e) => e.channel)))
+      : preset.defaultChannels
+  );
+  const [outOfHours, setOutOfHours] = useState(
+    Boolean(initialPayload?.harassmentEvents?.some((e) => Boolean(e.timestamp)))
+  );
+  const [freeText, setFreeText] = useState(initialPayload?.freeTextDescription ?? '');
+  const [postalCode, setPostalCode] = useState(initialPayload?.postalCode ?? '');
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Live Edge (client-side) PII masking preview

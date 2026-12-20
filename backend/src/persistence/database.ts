@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { type DemoCaseItem, SYNTHETIC_DEMO_CASES } from '../domain/demoCases.js';
 import { NORMATIVE_CORPUS } from '../domain/normativeCorpus.js';
 
 const { Pool } = pg;
@@ -86,9 +87,77 @@ class DatabaseService {
         );
       }
       logger.info({ count: NORMATIVE_CORPUS.length }, 'Normative corpus SHA-256 synced to PostgreSQL');
+
+      for (const demo of SYNTHETIC_DEMO_CASES) {
+        await this.pool.query(
+          `INSERT INTO casos_demo_sinteticos
+            (id_demo, titulo, etiqueta_resultado, provincia_ciudad, codigo_postal, descripcion_corta, payload_json, es_dato_sintetico)
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, TRUE)
+           ON CONFLICT (id_demo) DO UPDATE SET
+             titulo = EXCLUDED.titulo,
+             etiqueta_resultado = EXCLUDED.etiqueta_resultado,
+             provincia_ciudad = EXCLUDED.provincia_ciudad,
+             codigo_postal = EXCLUDED.codigo_postal,
+             descripcion_corta = EXCLUDED.descripcion_corta,
+             payload_json = EXCLUDED.payload_json`,
+          [
+            demo.id,
+            demo.title,
+            demo.expectedOutcome,
+            demo.locationLabel,
+            demo.postalCode,
+            demo.shortDescription,
+            JSON.stringify({ ...demo.payload, expectedColor: demo.expectedColor })
+          ]
+        );
+      }
+      logger.info({ count: SYNTHETIC_DEMO_CASES.length }, 'Synthetic demo cases synced to PostgreSQL');
     } catch (err) {
       logger.warn({ err: (err as Error).message }, 'Skipping corpus seed (run docs/db_schema.sql first)');
     }
+  }
+
+  async listDemoCases(): Promise<{ source: 'postgresql' | 'static-synthetic'; cases: DemoCaseItem[] }> {
+    if (this.pool && this.connected) {
+      try {
+        const res = await this.pool.query<{
+          id_demo: string;
+          titulo: string;
+          etiqueta_resultado: string;
+          provincia_ciudad: string;
+          codigo_postal: string;
+          descripcion_corta: string;
+          payload_json: DemoCaseItem['payload'] & { expectedColor?: 'GREEN' | 'YELLOW' | 'RED' };
+        }>(
+          `SELECT id_demo, titulo, etiqueta_resultado, provincia_ciudad, codigo_postal, descripcion_corta, payload_json
+           FROM casos_demo_sinteticos
+           WHERE es_dato_sintetico = TRUE
+           ORDER BY id_demo ASC`
+        );
+        if (res.rows.length > 0) {
+          return {
+            source: 'postgresql',
+            cases: res.rows.map((row) => {
+              const { expectedColor, ...payload } = row.payload_json;
+              return {
+                id: row.id_demo,
+                title: row.titulo,
+                expectedOutcome: row.etiqueta_resultado,
+                expectedColor: expectedColor ?? 'YELLOW',
+                locationLabel: row.provincia_ciudad,
+                postalCode: row.codigo_postal,
+                shortDescription: row.descripcion_corta,
+                payload,
+                isSynthetic: true as const
+              };
+            })
+          };
+        }
+      } catch (err) {
+        logger.warn({ err: (err as Error).message }, 'Demo cases DB query failed — falling back to static mocks');
+      }
+    }
+    return { source: 'static-synthetic', cases: [...SYNTHETIC_DEMO_CASES] };
   }
 
   async saveAnonymizedCase(record: CaseAuditRecord): Promise<void> {

@@ -153,6 +153,15 @@ export const openApiSpec = {
         }
       }
     },
+    '/api/v1/demo-cases': {
+      get: {
+        tags: ['Recursos Públicos'],
+        summary: 'Listar 5 casos de prueba sintéticos (distintas deudas y provincias)',
+        responses: {
+          '200': { description: 'Lista de casos ficticios listos para probar sin PII real' }
+        }
+      }
+    },
     '/api/v1/corpus': {
       get: {
         tags: ['Recursos Públicos'],

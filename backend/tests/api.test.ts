@@ -99,6 +99,13 @@ describe('DeudaJusta AI REST API Integration Tests', () => {
     expect(res.body.openapi).toBe('3.1.0');
   });
 
+  it('GET /api/v1/demo-cases returns 5 synthetic regional test cases', async () => {
+    const res = await request(app).get('/api/v1/demo-cases');
+    expect(res.status).toBe(200);
+    expect(res.body.syntheticOnly).toBe(true);
+    expect(res.body.count).toBeGreaterThanOrEqual(5);
+  });
+
   it('GET /api/v1/metrics returns aggregated zero-PII telemetry', async () => {
     const res = await request(app).get('/api/v1/metrics');
     expect(res.status).toBe(200);

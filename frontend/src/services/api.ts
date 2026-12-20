@@ -1,5 +1,6 @@
 import type {
   CompilePdfPayload,
+  DemoCaseItem,
   DiagnosisResponse,
   EvaluateRequestPayload
 } from '../types/api';
@@ -8,6 +9,14 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.
 
 export function getApiDocsUrl(): string {
   return API_BASE_URL ? `${API_BASE_URL}/api-docs` : '/api-docs';
+}
+
+export async function fetchDemoCases(): Promise<{ source: string; cases: DemoCaseItem[] }> {
+  const res = await fetch(`${API_BASE_URL}/api/v1/demo-cases`);
+  if (!res.ok) {
+    throw new Error('No se pudieron cargar los casos de prueba.');
+  }
+  return (await res.json()) as { source: string; cases: DemoCaseItem[] };
 }
 
 export async function evaluateCase(

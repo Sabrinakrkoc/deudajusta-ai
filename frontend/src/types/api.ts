@@ -151,3 +151,15 @@ export type TriagePreset = {
   defaultCategory: CreditorCategory;
   defaultChannels: HarassmentChannel[];
 };
+
+export interface DemoCaseItem {
+  id: string;
+  title: string;
+  expectedOutcome: string;
+  expectedColor: 'GREEN' | 'YELLOW' | 'RED';
+  locationLabel: string;
+  postalCode: string;
+  shortDescription: string;
+  payload: EvaluateRequestPayload;
+  isSynthetic: true;
+}

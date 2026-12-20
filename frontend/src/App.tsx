@@ -7,6 +7,7 @@ import { IntakeChat } from './components/IntakeChat';
 import { TriageScreen } from './components/TriageScreen';
 import { evaluateCase } from './services/api';
 import type {
+  DemoCaseItem,
   DiagnosisResponse,
   EvaluateRequestPayload,
   TriagePreset
@@ -17,6 +18,7 @@ type Step = 'TRIAGE' | 'INTAKE' | 'DIAGNOSIS' | 'DOCS';
 export default function App() {
   const [step, setStep] = useState<Step>('TRIAGE');
   const [preset, setPreset] = useState<TriagePreset | null>(null);
+  const [initialPayload, setInitialPayload] = useState<EvaluateRequestPayload | null>(null);
   const [result, setResult] = useState<DiagnosisResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -27,6 +29,7 @@ export default function App() {
     abortRef.current?.abort();
     setStep('TRIAGE');
     setPreset(null);
+    setInitialPayload(null);
     setResult(null);
     setIsLoading(false);
     setErrorMessage(null);
@@ -34,6 +37,20 @@ export default function App() {
 
   const handleSelectPreset = (selected: TriagePreset) => {
     setPreset(selected);
+    setInitialPayload(null);
+    setErrorMessage(null);
+    setStep('INTAKE');
+  };
+
+  const handleSelectDemoCase = (demo: DemoCaseItem) => {
+    setPreset({
+      id: demo.id,
+      title: `[Caso Demo Sintético] ${demo.title} — ${demo.locationLabel}`,
+      subtitle: demo.shortDescription,
+      defaultCategory: demo.payload.creditorCategory,
+      defaultChannels: demo.payload.harassmentEvents.map((e) => e.channel)
+    });
+    setInitialPayload(demo.payload);
     setErrorMessage(null);
     setStep('INTAKE');
   };
@@ -74,11 +91,18 @@ export default function App() {
       />
 
       <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {step === 'TRIAGE' && <TriageScreen onSelectPreset={handleSelectPreset} />}
+        {step === 'TRIAGE' && (
+          <TriageScreen
+            onSelectPreset={handleSelectPreset}
+            onSelectDemoCase={handleSelectDemoCase}
+          />
+        )}
 
         {step === 'INTAKE' && preset && (
           <IntakeChat
+            key={preset.id}
             preset={preset}
+            initialPayload={initialPayload}
             isLoading={isLoading}
             errorMessage={errorMessage}
             onBack={handleReset}

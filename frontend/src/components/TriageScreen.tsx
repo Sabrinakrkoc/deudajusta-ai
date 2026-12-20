@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   PhoneOff,
   CreditCard,
@@ -6,9 +6,12 @@ import {
   Scale,
   AlertTriangle,
   Lock,
-  ArrowRight
+  ArrowRight,
+  MapPin,
+  FlaskConical
 } from 'lucide-react';
-import type { TriagePreset } from '../types/api';
+import { fetchDemoCases } from '../services/api';
+import type { DemoCaseItem, TriagePreset } from '../types/api';
 
 const PRESETS: TriagePreset[] = [
   {
@@ -50,9 +53,31 @@ const ICONS: Record<string, React.ReactNode> = {
 
 interface TriageScreenProps {
   onSelectPreset: (preset: TriagePreset) => void;
+  onSelectDemoCase: (demo: DemoCaseItem) => void;
 }
 
-export const TriageScreen: React.FC<TriageScreenProps> = ({ onSelectPreset }) => {
+export const TriageScreen: React.FC<TriageScreenProps> = ({
+  onSelectPreset,
+  onSelectDemoCase
+}) => {
+  const [demoCases, setDemoCases] = useState<DemoCaseItem[]>([]);
+  const [demoSource, setDemoSource] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    fetchDemoCases()
+      .then((data) => {
+        if (!active) return;
+        setDemoCases(data.cases);
+        setDemoSource(data.source);
+      })
+      .catch(() => {
+        // Optional helper section — keep triage usable even if backend is waking up
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <section aria-labelledby="triage-heading" className="space-y-6">
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -109,6 +134,62 @@ export const TriageScreen: React.FC<TriageScreenProps> = ({ onSelectPreset }) =>
           ))}
         </div>
       </div>
+
+      {/* Synthetic demo cases (loaded from PostgreSQL / mocks for quick testing) */}
+      {demoCases.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="h-5 w-5 text-civic-800" aria-hidden="true" />
+              <h2 className="text-base font-extrabold text-slate-900">
+                Casos de prueba rápidos (datos sintéticos)
+              </h2>
+            </div>
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+              {demoCases.length} casos · origen: {demoSource === 'postgresql' ? 'PostgreSQL' : 'mocks'}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Elegí cualquiera para cargar datos ficticios de distintas provincias y probar cómo responde la aplicación en 1 clic.
+          </p>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {demoCases.map((demo) => {
+              const badgeColor =
+                demo.expectedColor === 'GREEN'
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : demo.expectedColor === 'RED'
+                    ? 'bg-red-100 text-red-900'
+                    : 'bg-amber-100 text-amber-900';
+
+              return (
+                <button
+                  key={demo.id}
+                  type="button"
+                  onClick={() => onSelectDemoCase(demo)}
+                  className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-civic-700 hover:bg-blue-50"
+                >
+                  <div>
+                    <span className={`inline-block rounded px-2 py-0.5 text-[10px] font-bold ${badgeColor}`}>
+                      {demo.expectedOutcome}
+                    </span>
+                    <h3 className="mt-2 text-sm font-bold text-slate-900">{demo.title}</h3>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-civic-800">
+                      <MapPin className="h-3 w-3" aria-hidden="true" />
+                      {demo.locationLabel} (CP {demo.postalCode})
+                    </p>
+                    <p className="mt-1.5 text-xs text-slate-600">{demo.shortDescription}</p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-civic-800">
+                    Cargar y probar
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Trust & privacy summary */}
       <div className="grid gap-4 sm:grid-cols-3">
