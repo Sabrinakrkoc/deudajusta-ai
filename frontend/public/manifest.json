@@ -1,0 +1,10 @@
+{
+  "name": "DeudaJusta AI",
+  "short_name": "DeudaJusta",
+  "description": "Orientación legal gratuita y anónima para proteger tus derechos frente a cobranzas abusivas y deudas en Argentina.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "lang": "es-AR"
+}
