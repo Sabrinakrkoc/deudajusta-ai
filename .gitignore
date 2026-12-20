@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Secrets and environment variables (OWASP API3)
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+*.p12
+secrets/
+
+# Logs & temp PDFs (Privacy: never commit runtime logs or generated docs)
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+tmp/
+*.tmp.pdf
+
+# Testing & coverage
+coverage/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

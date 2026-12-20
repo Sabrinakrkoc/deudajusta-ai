@@ -1,0 +1,23 @@
+title = "DeudaJusta AI Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "gemini-api-key"
+description = "Google Gemini / AI Studio API Key"
+regex = '''AIza[0-9A-Za-z\-_]{35}'''
+tags = ["key", "gemini", "owasp-api3"]
+
+[[rules]]
+id = "anthropic-api-key"
+description = "Anthropic API Key"
+regex = '''sk-ant-[0-9A-Za-z\-_]{20,}'''
+tags = ["key", "anthropic", "owasp-api3"]
+
+[allowlist]
+description = "Allow safe placeholder examples and test mocks"
+paths = [
+  '''\.env\.example$''',
+  '''tests/'''
+]
