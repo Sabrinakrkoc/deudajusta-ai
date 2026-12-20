@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS normativa_vector (
     id_chunk UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     chunk_code VARCHAR(60) UNIQUE NOT NULL,
     cuerpo_legal VARCHAR(80) NOT NULL,
-    articulo VARCHAR(40) NOT NULL,
+    articulo VARCHAR(100) NOT NULL,
     titulo VARCHAR(160) NOT NULL,
     contenido_texto TEXT NOT NULL,
     fuente_oficial_url TEXT NOT NULL,
