@@ -1,6 +1,6 @@
 # DeudaJusta AI — Plataforma Agéntica Cívica de Protección del Deudor
 
-[![CI & Security Audit](https://github.com/TU_USUARIO/deudajusta-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/TU_USUARIO/deudajusta-ai/actions)
+[![CI & Security Audit](https://github.com/Sabrinakrkoc/deudajusta-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Sabrinakrkoc/deudajusta-ai/actions)
 
 **UTN FRBA — Centro de e-Learning · IA para Programadores · Trabajo de Fin de Ciclo (Entrega 2, Nivel 2)**
 
@@ -12,7 +12,7 @@
 
 | Recurso | URL |
 | :--- | :--- |
-| **Repositorio Público (GitHub)** | `https://github.com/TU_USUARIO/deudajusta-ai` |
+| **Repositorio Público (GitHub)** | `https://github.com/Sabrinakrkoc/deudajusta-ai` |
 | **Aplicación en Vivo (Vercel)** | `https://deudajusta-ai.vercel.app` |
 | **Documentación OpenAPI / Swagger** | `https://deudajusta-ai-backend.onrender.com/api-docs` |
 | **Health Check / Métricas** | `https://deudajusta-ai-backend.onrender.com/health` · `/api/v1/metrics` |
