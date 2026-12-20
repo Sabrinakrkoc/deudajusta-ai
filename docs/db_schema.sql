@@ -106,3 +106,10 @@ BEGIN
     RETURN deleted_count;
 END;
 $$ LANGUAGE plpgsql;
+
+-- 6. Defense-in-depth: enable Row Level Security (blocks public Supabase anon/PostgREST access;
+--    our backend connects directly as the database owner role)
+ALTER TABLE caso_deuda ENABLE ROW LEVEL SECURITY;
+ALTER TABLE normativa_vector ENABLE ROW LEVEL SECURITY;
+ALTER TABLE registro_acoso_infraccion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casos_demo_sinteticos ENABLE ROW LEVEL SECURITY;
