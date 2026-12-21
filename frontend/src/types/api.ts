@@ -131,6 +131,7 @@ export interface DiagnosisResponse {
 
 export interface CompilePdfPayload {
   templateType: DocumentTemplateId;
+  humanReviewed: true;
   senderFullName: string;
   senderDni: string;
   senderAddress: string;

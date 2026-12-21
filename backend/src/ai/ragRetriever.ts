@@ -74,6 +74,17 @@ export function retrieveNormativeChunks(params: {
       }
     }
 
+    // Avoid cross-contaminating incompatible prescription regimes (e.g. 2-year services chunk on a credit card)
+    const isIncompatiblePrescription =
+      (params.creditorCategory === 'TARJETA_CREDITO_BANCARIA' &&
+        (chunk.chunkCode === 'CCCN_ART_2560' || chunk.chunkCode === 'CCCN_ART_2562')) ||
+      ((params.creditorCategory === 'PRESTAMO_PERSONAL' || params.creditorCategory === 'FINTECH_MICROCREDITO') &&
+        (chunk.chunkCode === 'LEY_25065_ART_47' || chunk.chunkCode === 'CCCN_ART_2562')) ||
+      ((params.creditorCategory === 'SERVICIO_PUBLICO' || params.creditorCategory === 'EXPENSAS') &&
+        chunk.chunkCode === 'LEY_25065_ART_47');
+
+    if (isIncompatiblePrescription) continue;
+
     if (score > 0) {
       scored.push({
         chunkCode: chunk.chunkCode,

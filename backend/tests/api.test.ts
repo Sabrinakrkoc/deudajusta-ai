@@ -83,6 +83,7 @@ describe('DeudaJusta AI REST API Integration Tests', () => {
       .post('/api/v1/documents/compile')
       .send({
         templateType: 'NOTA_STOP_DEBIT_BCRA_6909',
+        humanReviewed: true,
         creditorName: 'Mutual Ejemplo S.A.',
         claimedAmountArs: 50000
       });
@@ -91,6 +92,18 @@ describe('DeudaJusta AI REST API Integration Tests', () => {
     expect(res.headers['content-type']).toContain('application/pdf');
     expect(res.headers['cache-control']).toContain('no-store');
     expect(res.body.length).toBeGreaterThan(1000);
+  });
+
+  it('POST /api/v1/documents/compile rejects requests without humanReviewed=true', async () => {
+    const res = await request(app)
+      .post('/api/v1/documents/compile')
+      .send({
+        templateType: 'NOTA_STOP_DEBIT_BCRA_6909',
+        creditorName: 'Mutual Ejemplo S.A.'
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('VALIDATION_ERROR');
   });
 
   it('GET /api-docs.json exposes OpenAPI 3.1 contract', async () => {

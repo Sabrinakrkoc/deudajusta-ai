@@ -50,6 +50,7 @@ export const DocumentsReferrals: React.FC<DocumentsReferralsProps> = ({ result, 
       await downloadLegalPdf(
         {
           templateType: selectedTemplate,
+          humanReviewed: true,
           senderFullName: senderFullName.trim() || '[TU NOMBRE Y APELLIDO]',
           senderDni: senderDni.trim() || '[TU DNI]',
           senderAddress: senderAddress.trim() || '[TU DOMICILIO LEGAL]',
@@ -228,8 +229,8 @@ export const DocumentsReferrals: React.FC<DocumentsReferralsProps> = ({ result, 
 
             <button
               type="submit"
-              disabled={isDownloading}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+              disabled={isDownloading || !humanReviewed}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDownloading ? (
                 <>

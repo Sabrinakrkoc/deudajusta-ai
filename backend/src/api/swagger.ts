@@ -110,8 +110,9 @@ export const openApiSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['templateType'],
+                required: ['templateType', 'humanReviewed'],
                 properties: {
+                  humanReviewed: { type: 'boolean', enum: [true], example: true },
                   templateType: {
                     type: 'string',
                     enum: [

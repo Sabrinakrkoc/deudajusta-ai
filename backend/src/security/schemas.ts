@@ -52,6 +52,9 @@ export type EvaluateRequestDto = z.infer<typeof EvaluateRequestSchema>;
 
 export const CompileDocumentRequestSchema = z.object({
   templateType: z.enum(['CARTA_DOCUMENTO_PRESCRIPCION_Y_CESE', 'NOTA_STOP_DEBIT_BCRA_6909', 'RECLAMO_TRATO_DIGNO_ART8BIS']),
+  humanReviewed: z.literal(true, {
+    errorMap: () => ({ message: 'Debés confirmar la revisión humana antes de generar el borrador PDF.' })
+  }),
   // Personal fields ONLY injected locally into PDF buffer in RAM and NEVER persisted or sent to LLM
   senderFullName: z.string().min(2).max(120).default('[TU NOMBRE Y APELLIDO]'),
   senderDni: z.string().min(6).max(20).default('[TU DNI]'),

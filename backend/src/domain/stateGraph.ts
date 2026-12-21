@@ -202,6 +202,8 @@ export async function runDeudaJustaGraph(
         deterministicSummary: prescription.summaryPlainSpanish,
         deterministicSteps,
         prescriptionStatus: prescription.status,
+        applicableYearsLimit: prescription.applicableYearsLimit,
+        elapsedYears: prescription.elapsedYears,
         harassmentSeverity: harassment.infractionSeverity,
         chunks
       })
